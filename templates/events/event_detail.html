@@ -1,0 +1,75 @@
+{% extends 'events/base.html' %}
+
+{% block title %}{{ event.title }} - Event Manager{% endblock %}
+
+{% block content %}
+<h1>{{ event.title }}</h1>
+
+<div style="margin: 30px 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        
+        <!-- Date & Time -->
+        <div style="padding: 20px; background-color: #ecf0f1; border-radius: 5px;">
+            <h3 style="color: #2c3e50; margin-bottom: 10px;">📅 Date & Time</h3>
+            <p><strong>Starts:</strong> {{ event.start_date_time|date:"F d, Y - h:i A" }}</p>
+            <p><strong>Ends:</strong> {{ event.end_date_time|date:"F d, Y - h:i A" }}</p>
+        </div>
+
+        <!-- Location -->
+        <div style="padding: 20px; background-color: #ecf0f1; border-radius: 5px;">
+            <h3 style="color: #2c3e50; margin-bottom: 10px;">📍 Location</h3>
+            <p>{{ event.location }}</p>
+        </div>
+
+        <!-- Organizer -->
+        <div style="padding: 20px; background-color: #ecf0f1; border-radius: 5px;">
+            <h3 style="color: #2c3e50; margin-bottom: 10px;">👤 Organizer</h3>
+            <p>{{ event.organizer.username }}</p>
+        </div>
+
+        <!-- Price -->
+        <div style="padding: 20px; background-color: #ecf0f1; border-radius: 5px;">
+            <h3 style="color: #2c3e50; margin-bottom: 10px;">💰 Price</h3>
+            <p>{% if event.price == 0 %}Free{% else %}\${{ event.price }}{% endif %}</p>
+        </div>
+
+    </div>
+
+    <!-- Attendees -->
+    <div style="padding: 20px; background-color: #ecf0f1; border-radius: 5px; margin-top: 20px;">
+        <h3 style="color: #2c3e50; margin-bottom: 10px;">👥 Attendees</h3>
+        <p><strong>{{ event.current_attendees }} / {{ event.max_attendees }}</strong> registered</p>
+        {% if event.current_attendees >= event.max_attendees %}
+            <p style="color: #e74c3c; font-weight: bold;">⚠️ Event is full!</p>
+        {% else %}
+            <p style="color: #27ae60;"><strong>{{ event.max_attendees|add:"-"|add:event.current_attendees }}</strong> spots left</p>
+        {% endif %}
+    </div>
+
+    <!-- Description -->
+    <div style="padding: 20px; background-color: #ecf0f1; border-radius: 5px; margin-top: 20px;">
+        <h3 style="color: #2c3e50; margin-bottom: 10px;">ℹ️ Description</h3>
+        <p>{{ event.description }}</p>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div style="display: flex; gap: 10px; margin-top: 30px;">
+    <a href="{% url 'events:event_list' %}" style="padding: 12px 30px; background-color: #95a5a6; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">← Back to Events</a>
+    
+    {% if user.is_authenticated %}
+        {% if is_registered %}
+            <a href="{% url 'events:unregister_from_event' event.pk %}" style="padding: 12px 30px; background-color: #e74c3c; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">✖ Unregister</a>
+        {% else %}
+            {% if event.current_attendees >= event.max_attendees %}
+                <button disabled style="padding: 12px 30px; background-color: #bdc3c7; color: white; border: none; border-radius: 5px; cursor: not-allowed;">Event Full</button>
+            {% else %}
+                <a href="{% url 'events:register_for_event' event.pk %}" style="padding: 12px 30px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">✓ Register for Event</a>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        <a href="{% url 'accounts:login' %}" style="padding: 12px 30px; background-color: #3498db; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Login to Register</a>
+    {% endif %}
+</div>
+
+{% endblock %}
